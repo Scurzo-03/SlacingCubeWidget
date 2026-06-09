@@ -1,0 +1,1377 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<widget id="adgenoa.slacingcubewidget.SlacingCubeWidget" pluginWidget="true" needsEntityContext="true" offlineCapable="true"
+        supportedPlatform="Web"
+        xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>Slacing Cube Widget</name>
+    <description>DigitalLogBook production navigation and intersection explorer.</description>
+    <icon/>
+    <properties>
+        <propertyGroup caption="Domain sources">
+            <property key="materialSource" type="datasource" isList="true" required="false">
+                <caption>Material source</caption>
+                <description>Datasource for the Material domain node.</description>
+            </property>
+            <property key="qualitySource" type="datasource" isList="true" required="false">
+                <caption>Quality source</caption>
+                <description>Datasource for the Quality domain node.</description>
+            </property>
+            <property key="orderSource" type="datasource" isList="true" required="false">
+                <caption>Order source</caption>
+                <description>Datasource for the Order domain node.</description>
+            </property>
+            <property key="equipmentDomainSource" type="datasource" isList="true" required="false">
+                <caption>Equipment source</caption>
+                <description>Datasource for the Equipment domain node.</description>
+            </property>
+            <property key="personnelSource" type="datasource" isList="true" required="false">
+                <caption>Personnel source</caption>
+                <description>Datasource for the Personnel domain node.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Navigation state">
+            <property key="currentSourceEntity" type="attribute" required="false">
+                <caption>Current source entity</caption>
+                <description>String attribute on GetContext that stores the active source entity name.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="currentSourceItem" type="attribute" required="false">
+                <caption>Current source item</caption>
+                <description>String attribute on GetContext that stores the active source item display value.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="currentSourceItemGuid" type="attribute" required="false">
+                <caption>Current source item GUID</caption>
+                <description>String attribute on GetContext that stores the active source item GUID or stable id.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="currentTargetEntity" type="attribute" required="false">
+                <caption>Current target entity</caption>
+                <description>String attribute on GetContext that stores the entity selected for the intersection.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="onExploreData" type="action" required="false">
+                <caption>On explore data</caption>
+                <description>Action that creates a HistoryItem and updates GetContext for the next navigation step.</description>
+            </property>
+            <property key="autoExploreOnTargetSelect" type="boolean" defaultValue="true">
+                <caption>Auto explore on target select</caption>
+                <description>Execute On explore data immediately after the user selects a target entity.</description>
+            </property>
+            <property key="onClearHistory" type="action" required="false">
+                <caption>On clear history</caption>
+                <description>Action that removes all HistoryItem objects associated with the current GetContext.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Selection history">
+            <property key="historySource" type="datasource" isList="true" required="false">
+                <caption>History source</caption>
+                <description>Datasource for HistoryItem objects associated with the current GetContext.</description>
+            </property>
+            <property key="historySourceEntity" type="attribute" dataSource="historySource" required="false">
+                <caption>History source entity</caption>
+                <description>HistoryItem.SourceEntity.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="historySourceItem" type="attribute" dataSource="historySource" required="false">
+                <caption>History source item</caption>
+                <description>HistoryItem.SourceItem.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="historySourceItemGuid" type="attribute" dataSource="historySource" required="false">
+                <caption>History source item GUID</caption>
+                <description>HistoryItem.SourceItemGuid.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="historyTargetEntity" type="attribute" dataSource="historySource" required="false">
+                <caption>History target entity</caption>
+                <description>HistoryItem.TargetEntity.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="historyNumberInList" type="attribute" dataSource="historySource" required="false">
+                <caption>History number in list</caption>
+                <description>HistoryItem.NumberInList, used for stable ordering.</description>
+                <attributeTypes>
+                    <attributeType name="AutoNumber"/>
+                    <attributeType name="Integer"/>
+                    <attributeType name="Long"/>
+                </attributeTypes>
+            </property>
+            <property key="historyCreatedOn" type="attribute" dataSource="historySource" required="false">
+                <caption>History created on</caption>
+                <description>HistoryItem.CreatedOn.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="historyOnClick" type="action" dataSource="historySource" required="false">
+                <caption>History on click</caption>
+                <description>Action that copies the clicked HistoryItem values into GetContext.</description>
+            </property>
+            <property key="historyOnDelete" type="action" dataSource="historySource" required="false">
+                <caption>History on delete</caption>
+                <description>Action that deletes the clicked HistoryItem.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="History target associations">
+            <property key="historyPartNumberAssociation" type="association" dataSource="historySource" selectableObjects="partNumberSelectionSource" required="false">
+                <caption>History Part Number association</caption>
+                <description>Association from HistoryItem to Part Number records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historySerialNumberAssociation" type="association" dataSource="historySource" selectableObjects="serialNumberSelectionSource" required="false">
+                <caption>History Serial Number association</caption>
+                <description>Association from HistoryItem to Serial Number records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyCharacteristicAssociation" type="association" dataSource="historySource" selectableObjects="characteristicSelectionSource" required="false">
+                <caption>History Characteristic association</caption>
+                <description>Association from HistoryItem to Characteristic records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyNonConformanceAssociation" type="association" dataSource="historySource" selectableObjects="nonConformanceSelectionSource" required="false">
+                <caption>History Non Conf. association</caption>
+                <description>Association from HistoryItem to Non Conf. records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyFeatureAssociation" type="association" dataSource="historySource" selectableObjects="featureSelectionSource" required="false">
+                <caption>History Feature association</caption>
+                <description>Association from HistoryItem to Feature records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyWorkOrderAssociation" type="association" dataSource="historySource" selectableObjects="workOrderSelectionSource" required="false">
+                <caption>History Work Order association</caption>
+                <description>Association from HistoryItem to Work Order records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyOperationAssociation" type="association" dataSource="historySource" selectableObjects="operationSelectionSource" required="false">
+                <caption>History Operation association</caption>
+                <description>Association from HistoryItem to Operation records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyStepAssociation" type="association" dataSource="historySource" selectableObjects="stepSelectionSource" required="false">
+                <caption>History Step association</caption>
+                <description>Association from HistoryItem to Step records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyWorkInstructionAssociation" type="association" dataSource="historySource" selectableObjects="workInstructionSelectionSource" required="false">
+                <caption>History Work Instr. association</caption>
+                <description>Association from HistoryItem to Work Instruction records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyPlantAssociation" type="association" dataSource="historySource" selectableObjects="plantSelectionSource" required="false">
+                <caption>History Plant association</caption>
+                <description>Association from HistoryItem to Plant records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyEquipmentAssociation" type="association" dataSource="historySource" selectableObjects="equipmentSelectionSource" required="false">
+                <caption>History Equipment association</caption>
+                <description>Association from HistoryItem to Equipment records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyToolAssociation" type="association" dataSource="historySource" selectableObjects="toolSelectionSource" required="false">
+                <caption>History Tool association</caption>
+                <description>Association from HistoryItem to Tool records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyFixtureAssociation" type="association" dataSource="historySource" selectableObjects="fixtureSelectionSource" required="false">
+                <caption>History Fixture association</caption>
+                <description>Association from HistoryItem to Fixture records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyProcessParameterAssociation" type="association" dataSource="historySource" selectableObjects="processParameterSelectionSource" required="false">
+                <caption>History Process Par. association</caption>
+                <description>Association from HistoryItem to Process Parameter records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyGroupAssociation" type="association" dataSource="historySource" selectableObjects="groupSelectionSource" required="false">
+                <caption>History Group association</caption>
+                <description>Association from HistoryItem to Group records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyOperatorAssociation" type="association" dataSource="historySource" selectableObjects="operatorSelectionSource" required="false">
+                <caption>History Operator association</caption>
+                <description>Association from HistoryItem to Operator records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyShiftAssociation" type="association" dataSource="historySource" selectableObjects="shiftSelectionSource" required="false">
+                <caption>History Shift association</caption>
+                <description>Association from HistoryItem to Shift records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+            <property key="historyCertificationAssociation" type="association" dataSource="historySource" selectableObjects="certificationSelectionSource" required="false">
+                <caption>History Certification association</caption>
+                <description>Association from HistoryItem to Certification records stored for that history step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Selection panel entities">
+            <property key="partNumberSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Part Number selection source</caption>
+                <description>Datasource for Part Number records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="partNumberSelectionLabelAttribute" type="attribute" dataSource="partNumberSelectionSource" required="false">
+                <caption>Part Number selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="partNumberSelectionDescriptionAttribute" type="attribute" dataSource="partNumberSelectionSource" required="false">
+                <caption>Part Number description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="partNumberSelectionStatusAttribute" type="attribute" dataSource="partNumberSelectionSource" required="false">
+                <caption>Part Number status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="partNumberSelectionCreatedOnAttribute" type="attribute" dataSource="partNumberSelectionSource" required="false">
+                <caption>Part Number created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="partNumberSelectionOnSelect" type="action" dataSource="partNumberSelectionSource" required="false">
+                <caption>Part Number selection on select</caption>
+                <description>Action executed when a Part Number record is selected from Select a record.</description>
+            </property>
+            <property key="serialNumberSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Serial Number selection source</caption>
+                <description>Datasource for Serial Number records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="serialNumberSelectionLabelAttribute" type="attribute" dataSource="serialNumberSelectionSource" required="false">
+                <caption>Serial Number selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="serialNumberSelectionDescriptionAttribute" type="attribute" dataSource="serialNumberSelectionSource" required="false">
+                <caption>Serial Number description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="serialNumberSelectionStatusAttribute" type="attribute" dataSource="serialNumberSelectionSource" required="false">
+                <caption>Serial Number status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="serialNumberSelectionCreatedOnAttribute" type="attribute" dataSource="serialNumberSelectionSource" required="false">
+                <caption>Serial Number created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="serialNumberSelectionOnSelect" type="action" dataSource="serialNumberSelectionSource" required="false">
+                <caption>Serial Number selection on select</caption>
+                <description>Action executed when a Serial Number record is selected from Select a record.</description>
+            </property>
+            <property key="characteristicSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Characteristic selection source</caption>
+                <description>Datasource for Characteristic records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="characteristicSelectionLabelAttribute" type="attribute" dataSource="characteristicSelectionSource" required="false">
+                <caption>Characteristic selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="characteristicSelectionDescriptionAttribute" type="attribute" dataSource="characteristicSelectionSource" required="false">
+                <caption>Characteristic description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="characteristicSelectionStatusAttribute" type="attribute" dataSource="characteristicSelectionSource" required="false">
+                <caption>Characteristic status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="characteristicSelectionCreatedOnAttribute" type="attribute" dataSource="characteristicSelectionSource" required="false">
+                <caption>Characteristic created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="characteristicSelectionOnSelect" type="action" dataSource="characteristicSelectionSource" required="false">
+                <caption>Characteristic selection on select</caption>
+                <description>Action executed when a Characteristic record is selected from Select a record.</description>
+            </property>
+            <property key="nonConformanceSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Non Conf. selection source</caption>
+                <description>Datasource for Non Conf. records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="nonConformanceSelectionLabelAttribute" type="attribute" dataSource="nonConformanceSelectionSource" required="false">
+                <caption>Non Conf. selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="nonConformanceSelectionDescriptionAttribute" type="attribute" dataSource="nonConformanceSelectionSource" required="false">
+                <caption>Non Conf. description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="nonConformanceSelectionStatusAttribute" type="attribute" dataSource="nonConformanceSelectionSource" required="false">
+                <caption>Non Conf. status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="nonConformanceSelectionCreatedOnAttribute" type="attribute" dataSource="nonConformanceSelectionSource" required="false">
+                <caption>Non Conf. created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="nonConformanceSelectionOnSelect" type="action" dataSource="nonConformanceSelectionSource" required="false">
+                <caption>Non Conf. selection on select</caption>
+                <description>Action executed when a Non Conf. record is selected from Select a record.</description>
+            </property>
+            <property key="featureSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Feature selection source</caption>
+                <description>Datasource for Feature records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="featureSelectionLabelAttribute" type="attribute" dataSource="featureSelectionSource" required="false">
+                <caption>Feature selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="featureSelectionDescriptionAttribute" type="attribute" dataSource="featureSelectionSource" required="false">
+                <caption>Feature description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="featureSelectionStatusAttribute" type="attribute" dataSource="featureSelectionSource" required="false">
+                <caption>Feature status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="featureSelectionCreatedOnAttribute" type="attribute" dataSource="featureSelectionSource" required="false">
+                <caption>Feature created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="featureSelectionOnSelect" type="action" dataSource="featureSelectionSource" required="false">
+                <caption>Feature selection on select</caption>
+                <description>Action executed when a Feature record is selected from Select a record.</description>
+            </property>
+            <property key="workOrderSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Work Order selection source</caption>
+                <description>Datasource for Work Order records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="workOrderSelectionLabelAttribute" type="attribute" dataSource="workOrderSelectionSource" required="false">
+                <caption>Work Order selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workOrderSelectionDescriptionAttribute" type="attribute" dataSource="workOrderSelectionSource" required="false">
+                <caption>Work Order description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workOrderSelectionStatusAttribute" type="attribute" dataSource="workOrderSelectionSource" required="false">
+                <caption>Work Order status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workOrderSelectionCreatedOnAttribute" type="attribute" dataSource="workOrderSelectionSource" required="false">
+                <caption>Work Order created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="workOrderSelectionOnSelect" type="action" dataSource="workOrderSelectionSource" required="false">
+                <caption>Work Order selection on select</caption>
+                <description>Action executed when a Work Order record is selected from Select a record.</description>
+            </property>
+            <property key="operationSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Operation selection source</caption>
+                <description>Datasource for Operation records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="operationSelectionLabelAttribute" type="attribute" dataSource="operationSelectionSource" required="false">
+                <caption>Operation selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operationSelectionDescriptionAttribute" type="attribute" dataSource="operationSelectionSource" required="false">
+                <caption>Operation description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operationSelectionStatusAttribute" type="attribute" dataSource="operationSelectionSource" required="false">
+                <caption>Operation status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operationSelectionCreatedOnAttribute" type="attribute" dataSource="operationSelectionSource" required="false">
+                <caption>Operation created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="operationSelectionOnSelect" type="action" dataSource="operationSelectionSource" required="false">
+                <caption>Operation selection on select</caption>
+                <description>Action executed when a Operation record is selected from Select a record.</description>
+            </property>
+            <property key="stepSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Step selection source</caption>
+                <description>Datasource for Step records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="stepSelectionLabelAttribute" type="attribute" dataSource="stepSelectionSource" required="false">
+                <caption>Step selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="stepSelectionDescriptionAttribute" type="attribute" dataSource="stepSelectionSource" required="false">
+                <caption>Step description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="stepSelectionStatusAttribute" type="attribute" dataSource="stepSelectionSource" required="false">
+                <caption>Step status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="stepSelectionCreatedOnAttribute" type="attribute" dataSource="stepSelectionSource" required="false">
+                <caption>Step created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="stepSelectionOnSelect" type="action" dataSource="stepSelectionSource" required="false">
+                <caption>Step selection on select</caption>
+                <description>Action executed when a Step record is selected from Select a record.</description>
+            </property>
+            <property key="workInstructionSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Work Instr. selection source</caption>
+                <description>Datasource for Work Instr. records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="workInstructionSelectionLabelAttribute" type="attribute" dataSource="workInstructionSelectionSource" required="false">
+                <caption>Work Instr. selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workInstructionSelectionDescriptionAttribute" type="attribute" dataSource="workInstructionSelectionSource" required="false">
+                <caption>Work Instr. description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workInstructionSelectionStatusAttribute" type="attribute" dataSource="workInstructionSelectionSource" required="false">
+                <caption>Work Instr. status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workInstructionSelectionCreatedOnAttribute" type="attribute" dataSource="workInstructionSelectionSource" required="false">
+                <caption>Work Instr. created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="workInstructionSelectionOnSelect" type="action" dataSource="workInstructionSelectionSource" required="false">
+                <caption>Work Instr. selection on select</caption>
+                <description>Action executed when a Work Instr. record is selected from Select a record.</description>
+            </property>
+            <property key="plantSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Plant selection source</caption>
+                <description>Datasource for Plant records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="plantSelectionLabelAttribute" type="attribute" dataSource="plantSelectionSource" required="false">
+                <caption>Plant selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="plantSelectionDescriptionAttribute" type="attribute" dataSource="plantSelectionSource" required="false">
+                <caption>Plant description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="plantSelectionStatusAttribute" type="attribute" dataSource="plantSelectionSource" required="false">
+                <caption>Plant status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="plantSelectionCreatedOnAttribute" type="attribute" dataSource="plantSelectionSource" required="false">
+                <caption>Plant created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="plantSelectionOnSelect" type="action" dataSource="plantSelectionSource" required="false">
+                <caption>Plant selection on select</caption>
+                <description>Action executed when a Plant record is selected from Select a record.</description>
+            </property>
+            <property key="equipmentSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Equipment selection source</caption>
+                <description>Datasource for Equipment records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="equipmentSelectionLabelAttribute" type="attribute" dataSource="equipmentSelectionSource" required="false">
+                <caption>Equipment selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="equipmentSelectionDescriptionAttribute" type="attribute" dataSource="equipmentSelectionSource" required="false">
+                <caption>Equipment description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="equipmentSelectionStatusAttribute" type="attribute" dataSource="equipmentSelectionSource" required="false">
+                <caption>Equipment status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="equipmentSelectionCreatedOnAttribute" type="attribute" dataSource="equipmentSelectionSource" required="false">
+                <caption>Equipment created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="equipmentSelectionOnSelect" type="action" dataSource="equipmentSelectionSource" required="false">
+                <caption>Equipment selection on select</caption>
+                <description>Action executed when a Equipment record is selected from Select a record.</description>
+            </property>
+            <property key="toolSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Tool selection source</caption>
+                <description>Datasource for Tool records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="toolSelectionLabelAttribute" type="attribute" dataSource="toolSelectionSource" required="false">
+                <caption>Tool selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="toolSelectionDescriptionAttribute" type="attribute" dataSource="toolSelectionSource" required="false">
+                <caption>Tool description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="toolSelectionStatusAttribute" type="attribute" dataSource="toolSelectionSource" required="false">
+                <caption>Tool status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="toolSelectionCreatedOnAttribute" type="attribute" dataSource="toolSelectionSource" required="false">
+                <caption>Tool created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="toolSelectionOnSelect" type="action" dataSource="toolSelectionSource" required="false">
+                <caption>Tool selection on select</caption>
+                <description>Action executed when a Tool record is selected from Select a record.</description>
+            </property>
+            <property key="fixtureSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Fixture selection source</caption>
+                <description>Datasource for Fixture records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="fixtureSelectionLabelAttribute" type="attribute" dataSource="fixtureSelectionSource" required="false">
+                <caption>Fixture selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="fixtureSelectionDescriptionAttribute" type="attribute" dataSource="fixtureSelectionSource" required="false">
+                <caption>Fixture description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="fixtureSelectionStatusAttribute" type="attribute" dataSource="fixtureSelectionSource" required="false">
+                <caption>Fixture status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="fixtureSelectionCreatedOnAttribute" type="attribute" dataSource="fixtureSelectionSource" required="false">
+                <caption>Fixture created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="fixtureSelectionOnSelect" type="action" dataSource="fixtureSelectionSource" required="false">
+                <caption>Fixture selection on select</caption>
+                <description>Action executed when a Fixture record is selected from Select a record.</description>
+            </property>
+            <property key="processParameterSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Process Par. selection source</caption>
+                <description>Datasource for Process Par. records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="processParameterSelectionLabelAttribute" type="attribute" dataSource="processParameterSelectionSource" required="false">
+                <caption>Process Par. selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="processParameterSelectionDescriptionAttribute" type="attribute" dataSource="processParameterSelectionSource" required="false">
+                <caption>Process Par. description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="processParameterSelectionStatusAttribute" type="attribute" dataSource="processParameterSelectionSource" required="false">
+                <caption>Process Par. status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="processParameterSelectionCreatedOnAttribute" type="attribute" dataSource="processParameterSelectionSource" required="false">
+                <caption>Process Par. created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="processParameterSelectionOnSelect" type="action" dataSource="processParameterSelectionSource" required="false">
+                <caption>Process Par. selection on select</caption>
+                <description>Action executed when a Process Par. record is selected from Select a record.</description>
+            </property>
+            <property key="groupSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Group selection source</caption>
+                <description>Datasource for Group records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="groupSelectionLabelAttribute" type="attribute" dataSource="groupSelectionSource" required="false">
+                <caption>Group selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="groupSelectionDescriptionAttribute" type="attribute" dataSource="groupSelectionSource" required="false">
+                <caption>Group description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="groupSelectionStatusAttribute" type="attribute" dataSource="groupSelectionSource" required="false">
+                <caption>Group status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="groupSelectionCreatedOnAttribute" type="attribute" dataSource="groupSelectionSource" required="false">
+                <caption>Group created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="groupSelectionOnSelect" type="action" dataSource="groupSelectionSource" required="false">
+                <caption>Group selection on select</caption>
+                <description>Action executed when a Group record is selected from Select a record.</description>
+            </property>
+            <property key="operatorSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Operator selection source</caption>
+                <description>Datasource for Operator records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="operatorSelectionLabelAttribute" type="attribute" dataSource="operatorSelectionSource" required="false">
+                <caption>Operator selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operatorSelectionDescriptionAttribute" type="attribute" dataSource="operatorSelectionSource" required="false">
+                <caption>Operator description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operatorSelectionStatusAttribute" type="attribute" dataSource="operatorSelectionSource" required="false">
+                <caption>Operator status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operatorSelectionCreatedOnAttribute" type="attribute" dataSource="operatorSelectionSource" required="false">
+                <caption>Operator created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="operatorSelectionOnSelect" type="action" dataSource="operatorSelectionSource" required="false">
+                <caption>Operator selection on select</caption>
+                <description>Action executed when a Operator record is selected from Select a record.</description>
+            </property>
+            <property key="shiftSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Shift selection source</caption>
+                <description>Datasource for Shift records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="shiftSelectionLabelAttribute" type="attribute" dataSource="shiftSelectionSource" required="false">
+                <caption>Shift selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="shiftSelectionDescriptionAttribute" type="attribute" dataSource="shiftSelectionSource" required="false">
+                <caption>Shift description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="shiftSelectionStatusAttribute" type="attribute" dataSource="shiftSelectionSource" required="false">
+                <caption>Shift status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="shiftSelectionCreatedOnAttribute" type="attribute" dataSource="shiftSelectionSource" required="false">
+                <caption>Shift created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="shiftSelectionOnSelect" type="action" dataSource="shiftSelectionSource" required="false">
+                <caption>Shift selection on select</caption>
+                <description>Action executed when a Shift record is selected from Select a record.</description>
+            </property>
+            <property key="certificationSelectionSource" type="datasource" isList="true" required="false">
+                <caption>Certification selection source</caption>
+                <description>Datasource for Certification records shown in Select a record and the selected record panel.</description>
+            </property>
+            <property key="certificationSelectionLabelAttribute" type="attribute" dataSource="certificationSelectionSource" required="false">
+                <caption>Certification selection label</caption>
+                <description>String attribute shown in Select a record and as the selected record title.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="certificationSelectionDescriptionAttribute" type="attribute" dataSource="certificationSelectionSource" required="false">
+                <caption>Certification description</caption>
+                <description>String attribute shown as the selected record description.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="certificationSelectionStatusAttribute" type="attribute" dataSource="certificationSelectionSource" required="false">
+                <caption>Certification status</caption>
+                <description>String attribute shown as the selected record status.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="certificationSelectionCreatedOnAttribute" type="attribute" dataSource="certificationSelectionSource" required="false">
+                <caption>Certification created on</caption>
+                <description>DateTime attribute shown as the selected record creation date.</description>
+                <attributeTypes>
+                    <attributeType name="DateTime"/>
+                </attributeTypes>
+            </property>
+            <property key="certificationSelectionOnSelect" type="action" dataSource="certificationSelectionSource" required="false">
+                <caption>Certification selection on select</caption>
+                <description>Action executed when a Certification record is selected from Select a record.</description>
+            </property>        </propertyGroup>
+
+        <propertyGroup caption="Material entities">
+            <property key="partNumberSource" type="datasource" isList="true" required="false">
+                <caption>Part Number source</caption>
+                <description>Datasource for the Part Number entity.</description>
+            </property>
+            <property key="partNumberDisplayAttribute" type="attribute" dataSource="partNumberSource" required="false">
+                <caption>Part Number display attribute</caption>
+                <description>String attribute used as the display label for Part Number records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="partNumberOnClick" type="action" dataSource="partNumberSource" required="false">
+                <caption>Part Number on click</caption>
+                <description>Action executed when the Part Number entity is clicked.</description>
+            </property>
+            <property key="partNumberAssociation" type="association" dataSource="materialSource" selectableObjects="partNumberSource" required="false">
+                <caption>Part Number association</caption>
+                <description>Association from Material to Part Number.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="serialNumberSource" type="datasource" isList="true" required="false">
+                <caption>Serial Number source</caption>
+                <description>Datasource for the Serial Number entity.</description>
+            </property>
+            <property key="serialNumberDisplayAttribute" type="attribute" dataSource="serialNumberSource" required="false">
+                <caption>Serial Number display attribute</caption>
+                <description>String attribute used as the display label for Serial Number records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="serialNumberOnClick" type="action" dataSource="serialNumberSource" required="false">
+                <caption>Serial Number on click</caption>
+                <description>Action executed when the Serial Number entity is clicked.</description>
+            </property>
+            <property key="serialNumberAssociation" type="association" dataSource="materialSource" selectableObjects="serialNumberSource" required="false">
+                <caption>Serial Number association</caption>
+                <description>Association from Material to Serial Number.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Quality entities">
+            <property key="characteristicSource" type="datasource" isList="true" required="false">
+                <caption>Characteristic source</caption>
+                <description>Datasource for the Characteristic entity.</description>
+            </property>
+            <property key="characteristicDisplayAttribute" type="attribute" dataSource="characteristicSource" required="false">
+                <caption>Characteristic display attribute</caption>
+                <description>String attribute used as the display label for Characteristic records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="characteristicOnClick" type="action" dataSource="characteristicSource" required="false">
+                <caption>Characteristic on click</caption>
+                <description>Action executed when the Characteristic entity is clicked.</description>
+            </property>
+            <property key="characteristicAssociation" type="association" dataSource="qualitySource" selectableObjects="characteristicSource" required="false">
+                <caption>Characteristic association</caption>
+                <description>Association from Quality to Characteristic.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="nonConformanceSource" type="datasource" isList="true" required="false">
+                <caption>Non Conf. source</caption>
+                <description>Datasource for the Non Conf. entity.</description>
+            </property>
+            <property key="nonConformanceDisplayAttribute" type="attribute" dataSource="nonConformanceSource" required="false">
+                <caption>Non Conf. display attribute</caption>
+                <description>String attribute used as the display label for Non Conf. records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="nonConformanceOnClick" type="action" dataSource="nonConformanceSource" required="false">
+                <caption>Non Conf. on click</caption>
+                <description>Action executed when the Non Conf. entity is clicked.</description>
+            </property>
+            <property key="nonConformanceAssociation" type="association" dataSource="qualitySource" selectableObjects="nonConformanceSource" required="false">
+                <caption>Non Conf. association</caption>
+                <description>Association from Quality to Non Conf.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="featureSource" type="datasource" isList="true" required="false">
+                <caption>Feature source</caption>
+                <description>Datasource for the Feature entity.</description>
+            </property>
+            <property key="featureDisplayAttribute" type="attribute" dataSource="featureSource" required="false">
+                <caption>Feature display attribute</caption>
+                <description>String attribute used as the display label for Feature records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="featureOnClick" type="action" dataSource="featureSource" required="false">
+                <caption>Feature on click</caption>
+                <description>Action executed when the Feature entity is clicked.</description>
+            </property>
+            <property key="featureAssociation" type="association" dataSource="qualitySource" selectableObjects="featureSource" required="false">
+                <caption>Feature association</caption>
+                <description>Association from Quality to Feature.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Order entities">
+            <property key="workOrderSource" type="datasource" isList="true" required="false">
+                <caption>Work Order source</caption>
+                <description>Datasource for the Work Order entity.</description>
+            </property>
+            <property key="workOrderDisplayAttribute" type="attribute" dataSource="workOrderSource" required="false">
+                <caption>Work Order display attribute</caption>
+                <description>String attribute used as the display label for Work Order records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workOrderOnClick" type="action" dataSource="workOrderSource" required="false">
+                <caption>Work Order on click</caption>
+                <description>Action executed when the Work Order entity is clicked.</description>
+            </property>
+            <property key="workOrderAssociation" type="association" dataSource="orderSource" selectableObjects="workOrderSource" required="false">
+                <caption>Work Order association</caption>
+                <description>Association from Order to Work Order.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="operationSource" type="datasource" isList="true" required="false">
+                <caption>Operation source</caption>
+                <description>Datasource for the Operation entity.</description>
+            </property>
+            <property key="operationDisplayAttribute" type="attribute" dataSource="operationSource" required="false">
+                <caption>Operation display attribute</caption>
+                <description>String attribute used as the display label for Operation records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operationOnClick" type="action" dataSource="operationSource" required="false">
+                <caption>Operation on click</caption>
+                <description>Action executed when the Operation entity is clicked.</description>
+            </property>
+            <property key="operationAssociation" type="association" dataSource="orderSource" selectableObjects="operationSource" required="false">
+                <caption>Operation association</caption>
+                <description>Association from Order to Operation.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="stepSource" type="datasource" isList="true" required="false">
+                <caption>Step source</caption>
+                <description>Datasource for the Step entity.</description>
+            </property>
+            <property key="stepDisplayAttribute" type="attribute" dataSource="stepSource" required="false">
+                <caption>Step display attribute</caption>
+                <description>String attribute used as the display label for Step records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="stepOnClick" type="action" dataSource="stepSource" required="false">
+                <caption>Step on click</caption>
+                <description>Action executed when the Step entity is clicked.</description>
+            </property>
+            <property key="stepAssociation" type="association" dataSource="orderSource" selectableObjects="stepSource" required="false">
+                <caption>Step association</caption>
+                <description>Association from Order to Step.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="workInstructionSource" type="datasource" isList="true" required="false">
+                <caption>Work Instr. source</caption>
+                <description>Datasource for the Work Instruction entity.</description>
+            </property>
+            <property key="workInstructionDisplayAttribute" type="attribute" dataSource="workInstructionSource" required="false">
+                <caption>Work Instr. display attribute</caption>
+                <description>String attribute used as the display label for Work Instruction records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="workInstructionOnClick" type="action" dataSource="workInstructionSource" required="false">
+                <caption>Work Instr. on click</caption>
+                <description>Action executed when the Work Instruction entity is clicked.</description>
+            </property>
+            <property key="workInstructionAssociation" type="association" dataSource="orderSource" selectableObjects="workInstructionSource" required="false">
+                <caption>Work Instr. association</caption>
+                <description>Association from Order to Work Instruction.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Equipment entities">
+            <property key="plantSource" type="datasource" isList="true" required="false">
+                <caption>Plant source</caption>
+                <description>Datasource for the Plant entity.</description>
+            </property>
+            <property key="plantDisplayAttribute" type="attribute" dataSource="plantSource" required="false">
+                <caption>Plant display attribute</caption>
+                <description>String attribute used as the display label for Plant records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="plantOnClick" type="action" dataSource="plantSource" required="false">
+                <caption>Plant on click</caption>
+                <description>Action executed when the Plant entity is clicked.</description>
+            </property>
+            <property key="plantAssociation" type="association" dataSource="equipmentDomainSource" selectableObjects="plantSource" required="false">
+                <caption>Plant association</caption>
+                <description>Association from Equipment domain to Plant.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="equipmentSource" type="datasource" isList="true" required="false">
+                <caption>Equipment entity source</caption>
+                <description>Datasource for the Equipment entity.</description>
+            </property>
+            <property key="equipmentDisplayAttribute" type="attribute" dataSource="equipmentSource" required="false">
+                <caption>Equipment display attribute</caption>
+                <description>String attribute used as the display label for Equipment records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="equipmentOnClick" type="action" dataSource="equipmentSource" required="false">
+                <caption>Equipment on click</caption>
+                <description>Action executed when the Equipment entity is clicked.</description>
+            </property>
+            <property key="equipmentAssociation" type="association" dataSource="equipmentDomainSource" selectableObjects="equipmentSource" required="false">
+                <caption>Equipment association</caption>
+                <description>Association from Equipment domain to Equipment.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="toolSource" type="datasource" isList="true" required="false">
+                <caption>Tool source</caption>
+                <description>Datasource for the Tool entity.</description>
+            </property>
+            <property key="toolDisplayAttribute" type="attribute" dataSource="toolSource" required="false">
+                <caption>Tool display attribute</caption>
+                <description>String attribute used as the display label for Tool records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="toolOnClick" type="action" dataSource="toolSource" required="false">
+                <caption>Tool on click</caption>
+                <description>Action executed when the Tool entity is clicked.</description>
+            </property>
+            <property key="toolAssociation" type="association" dataSource="equipmentDomainSource" selectableObjects="toolSource" required="false">
+                <caption>Tool association</caption>
+                <description>Association from Equipment domain to Tool.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="fixtureSource" type="datasource" isList="true" required="false">
+                <caption>Fixture source</caption>
+                <description>Datasource for the Fixture entity.</description>
+            </property>
+            <property key="fixtureDisplayAttribute" type="attribute" dataSource="fixtureSource" required="false">
+                <caption>Fixture display attribute</caption>
+                <description>String attribute used as the display label for Fixture records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="fixtureOnClick" type="action" dataSource="fixtureSource" required="false">
+                <caption>Fixture on click</caption>
+                <description>Action executed when the Fixture entity is clicked.</description>
+            </property>
+            <property key="fixtureAssociation" type="association" dataSource="equipmentDomainSource" selectableObjects="fixtureSource" required="false">
+                <caption>Fixture association</caption>
+                <description>Association from Equipment domain to Fixture.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="processParameterSource" type="datasource" isList="true" required="false">
+                <caption>Process Par. source</caption>
+                <description>Datasource for the Process Parameter entity.</description>
+            </property>
+            <property key="processParameterDisplayAttribute" type="attribute" dataSource="processParameterSource" required="false">
+                <caption>Process Par. display attribute</caption>
+                <description>String attribute used as the display label for Process Parameter records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="processParameterOnClick" type="action" dataSource="processParameterSource" required="false">
+                <caption>Process Par. on click</caption>
+                <description>Action executed when the Process Parameter entity is clicked.</description>
+            </property>
+            <property key="processParameterAssociation" type="association" dataSource="equipmentDomainSource" selectableObjects="processParameterSource" required="false">
+                <caption>Process Par. association</caption>
+                <description>Association from Equipment domain to Process Parameter.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Personnel entities">
+            <property key="groupSource" type="datasource" isList="true" required="false">
+                <caption>Group source</caption>
+                <description>Datasource for the Group entity.</description>
+            </property>
+            <property key="groupDisplayAttribute" type="attribute" dataSource="groupSource" required="false">
+                <caption>Group display attribute</caption>
+                <description>String attribute used as the display label for Group records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="groupOnClick" type="action" dataSource="groupSource" required="false">
+                <caption>Group on click</caption>
+                <description>Action executed when the Group entity is clicked.</description>
+            </property>
+            <property key="groupAssociation" type="association" dataSource="personnelSource" selectableObjects="groupSource" required="false">
+                <caption>Group association</caption>
+                <description>Association from Personnel to Group.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="operatorSource" type="datasource" isList="true" required="false">
+                <caption>Operator source</caption>
+                <description>Datasource for the Operator entity.</description>
+            </property>
+            <property key="operatorDisplayAttribute" type="attribute" dataSource="operatorSource" required="false">
+                <caption>Operator display attribute</caption>
+                <description>String attribute used as the display label for Operator records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="operatorOnClick" type="action" dataSource="operatorSource" required="false">
+                <caption>Operator on click</caption>
+                <description>Action executed when the Operator entity is clicked.</description>
+            </property>
+            <property key="operatorAssociation" type="association" dataSource="personnelSource" selectableObjects="operatorSource" required="false">
+                <caption>Operator association</caption>
+                <description>Association from Personnel to Operator.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="shiftSource" type="datasource" isList="true" required="false">
+                <caption>Shift source</caption>
+                <description>Datasource for the Shift entity.</description>
+            </property>
+            <property key="shiftDisplayAttribute" type="attribute" dataSource="shiftSource" required="false">
+                <caption>Shift display attribute</caption>
+                <description>String attribute used as the display label for Shift records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="shiftOnClick" type="action" dataSource="shiftSource" required="false">
+                <caption>Shift on click</caption>
+                <description>Action executed when the Shift entity is clicked.</description>
+            </property>
+            <property key="shiftAssociation" type="association" dataSource="personnelSource" selectableObjects="shiftSource" required="false">
+                <caption>Shift association</caption>
+                <description>Association from Personnel to Shift.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+
+            <property key="certificationSource" type="datasource" isList="true" required="false">
+                <caption>Certification source</caption>
+                <description>Datasource for the Certification entity.</description>
+            </property>
+            <property key="certificationDisplayAttribute" type="attribute" dataSource="certificationSource" required="false">
+                <caption>Certification display attribute</caption>
+                <description>String attribute used as the display label for Certification records.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="certificationOnClick" type="action" dataSource="certificationSource" required="false">
+                <caption>Certification on click</caption>
+                <description>Action executed when the Certification entity is clicked.</description>
+            </property>
+            <property key="certificationAssociation" type="association" dataSource="personnelSource" selectableObjects="certificationSource" required="false">
+                <caption>Certification association</caption>
+                <description>Association from Personnel to Certification.</description>
+                <associationTypes>
+                    <associationType name="Reference"/>
+                    <associationType name="ReferenceSet"/>
+                </associationTypes>
+            </property>
+        </propertyGroup>
+    </properties>
+</widget>
+
+
+
